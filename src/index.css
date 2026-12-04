@@ -1,0 +1,127 @@
+
+@import "tailwindcss";
+
+/* GLOBAL RESET */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  overflow: hidden !important;
+}
+
+/* HIDE SCROLLBARS GLOBALLY */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* BODY */
+body {
+  min-width: 320px;
+  font-family: 'Inter', sans-serif;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+}
+
+
+
+/* ============================================================
+   PersonalInformationForm — theme tokens
+   Themes: light (default) | dark | purple
+   ============================================================ */
+
+   .pi-form {
+    color-scheme: light;
+  
+    /* surfaces & borders */
+    --pi-card-bg: #ffffff;
+    --pi-border: #eae2f3;
+    --pi-dashed: #cdbce0;
+  
+    /* text */
+    --pi-heading: #292333;
+    --pi-label: #40364d;
+    --pi-muted: #958aa1;
+    --pi-placeholder: #b2a9bb;
+  
+    /* accents */
+    --pi-accent: #6941a5;
+    --pi-focus-border: #9b7bc2;
+    --pi-ring: rgba(105, 65, 165, 0.1);
+  
+    /* status */
+    --pi-danger: #d45b72;
+  
+    /* avatar + button */
+    --pi-avatar-bg: #f8f5fc;
+    --pi-btn-border: #d9cbe8;
+    --pi-btn-bg: #f1ebfa;
+    --pi-btn-hover: #eae1f6;
+  }
+  
+  .pi-form[data-theme='dark'] {
+    color-scheme: dark;
+  
+    --pi-card-bg: #241f2e;
+    --pi-border: #3a3346;
+    --pi-dashed: #4b4258;
+  
+    --pi-heading: #f1ecf9;
+    --pi-label: #cbc3d8;
+    --pi-muted: #8d8498;
+    --pi-placeholder: #6e667e;
+  
+    --pi-accent: #b49ade;
+    --pi-focus-border: #a48ccc;
+    --pi-ring: rgba(180, 154, 222, 0.15);
+  
+    --pi-danger: #f2889e;
+  
+    --pi-avatar-bg: #2f2939;
+    --pi-btn-border: #564a6b;
+    --pi-btn-bg: #3a3248;
+    --pi-btn-hover: #453b56;
+  }
+  
+  .pi-form[data-theme='purple'] {
+    color-scheme: light;
+  
+    --pi-card-bg: #fbf7ff;
+    --pi-border: #e2d5f5;
+    --pi-dashed: #c9b2ee;
+  
+    --pi-heading: #2b1a4d;
+    --pi-label: #513a7d;
+    --pi-muted: #816ba6;
+    --pi-placeholder: #a18fc4;
+  
+    --pi-accent: #6d28d9;
+    --pi-focus-border: #8b5cf6;
+    --pi-ring: rgba(109, 40, 217, 0.12);
+  
+    --pi-danger: #d6336c;
+  
+    --pi-avatar-bg: #f1e8ff;
+    --pi-btn-border: #c9aff0;
+    --pi-btn-bg: #eaddff;
+    --pi-btn-hover: #dfcdfb;
+  }
