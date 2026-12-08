@@ -1,6 +1,12 @@
 
 import { useState } from 'react';
-import type { ReactNode } from 'react';
+import {
+  ContactRound,
+  Mail,
+  Phone,
+  ShieldCheck,
+  HeartPulse,
+} from 'lucide-react';
 
 // --------------------------------------------------
 // TYPES
@@ -29,10 +35,10 @@ type Props = {
 // --------------------------------------------------
 
 const inputClass =
-  'h-10 w-full rounded-md border border-[#EAE2F3] bg-white px-3 text-xs font-medium text-[#292333] outline-none transition-all placeholder:font-normal placeholder:text-[#B2A9BB] focus:border-[#9B7BC2] focus:ring-2 focus:ring-[#6941A5]/10';
+  'h-9 w-full rounded border border-[#E5D9F0] bg-white px-3 text-xs font-medium text-[#40364D] outline-none transition placeholder:font-normal placeholder:text-[#B2A9BB] hover:border-[#CDBBE0] focus:border-[#9B7BC2] focus:ring-2 focus:ring-[#6941A5]/10';
 
 const labelClass =
-  'mb-1.5 block text-xs font-semibold text-[#40364D]';
+  'mb-1.5 block text-xs font-semibold text-[#5B5068]';
 
 // --------------------------------------------------
 // FIELD COMPONENT
@@ -47,10 +53,10 @@ function FormField({
   label: string;
   required?: boolean;
   error?: string;
-  children: ReactNode;
+  children: React.ReactNode;
 }) {
   return (
-    <div className="w-full">
+    <div className="min-w-0">
       <label className={labelClass}>
         {label}
         {required && (
@@ -61,7 +67,7 @@ function FormField({
       {children}
 
       {error && (
-        <p className="mt-1 text-[10px] text-[#D45B72]">
+        <p className="mt-1 text-[10px] font-medium text-[#D45B72]">
           {error}
         </p>
       )}
@@ -96,17 +102,17 @@ function PhoneField({
 
   return (
     <FormField label={label} required={required} error={error}>
-      <div className="flex items-center gap-2">
-
-        <div
-          className={[
-            'flex h-10 shrink-0 items-center rounded-md border px-3 text-xs font-medium',
-            hasError
-              ? 'border-[#D45B72] bg-[#FDF2F4] text-[#D45B72]'
-              : 'border-[#EAE2F3] bg-[#F8F6FA] text-[#40364D]',
-          ].join(' ')}
-        >
-          🇮🇳 +91
+      <div
+        className={[
+          'flex h-9 overflow-hidden rounded border bg-white transition',
+          hasError
+            ? 'border-[#D45B72] focus-within:ring-2 focus-within:ring-[#D45B72]/10'
+            : 'border-[#E5D9F0] hover:border-[#CDBBE0] focus-within:border-[#9B7BC2] focus-within:ring-2 focus-within:ring-[#6941A5]/10',
+        ].join(' ')}
+      >
+        <div className="flex shrink-0 items-center gap-1.5 border-r border-dashed border-[#E5D9F0] bg-[#F8F4FC] px-3 text-xs font-semibold text-[#6941A5]">
+          <span>🇮🇳</span>
+          <span>+91</span>
         </div>
 
         <input
@@ -116,21 +122,14 @@ function PhoneField({
           value={value}
           onChange={(event) =>
             onChange(
-              event.target.value.replace(/\D/g, '').slice(0, 10)
+              event.target.value.replace(/\D/g, '').slice(0, 10),
             )
           }
           onBlur={onBlur}
           placeholder={placeholder}
           autoComplete="tel-national"
-          className={[
-            inputClass,
-            'flex-1',
-            hasError
-              ? 'border-[#D45B72] focus:border-[#D45B72] focus:ring-[#D45B72]/10'
-              : '',
-          ].join(' ')}
+          className="h-full min-w-0 flex-1 bg-transparent px-3 text-xs font-medium text-[#40364D] outline-none placeholder:font-normal placeholder:text-[#B2A9BB]"
         />
-
       </div>
 
       {!hasError && helperText && (
@@ -162,7 +161,7 @@ const relationships = [
 // --------------------------------------------------
 
 export function validateContactInformation(
-  data: ContactInformationData
+  data: ContactInformationData,
 ): Partial<Record<ContactField, string>> {
   const errors: Partial<Record<ContactField, string>> = {};
 
@@ -171,7 +170,8 @@ export function validateContactInformation(
   if (!data.mobileNumber) {
     errors.mobileNumber = 'Mobile number is required';
   } else if (!validIndianMobile.test(data.mobileNumber)) {
-    errors.mobileNumber = 'Enter a valid 10-digit Indian mobile number';
+    errors.mobileNumber =
+      'Enter a valid 10-digit Indian mobile number';
   }
 
   if (
@@ -190,19 +190,24 @@ export function validateContactInformation(
 
   if (
     data.personalEmail &&
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.personalEmail.trim())
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+      data.personalEmail.trim(),
+    )
   ) {
     errors.personalEmail = 'Please enter a valid email address';
   }
 
   if (!data.emergencyContactName.trim()) {
-    errors.emergencyContactName = 'Emergency contact name is required';
+    errors.emergencyContactName =
+      'Emergency contact name is required';
   }
 
   if (!data.emergencyContactNumber) {
     errors.emergencyContactNumber =
       'Emergency contact number is required';
-  } else if (!validIndianMobile.test(data.emergencyContactNumber)) {
+  } else if (
+    !validIndianMobile.test(data.emergencyContactNumber)
+  ) {
     errors.emergencyContactNumber =
       'Enter a valid 10-digit Indian mobile number';
   }
@@ -245,195 +250,259 @@ export default function ContactInformationForm({
   };
 
   return (
-    <div className="space-y-6">
+    <section className="overflow-hidden rounded-lg border border-[#E5D9F0] bg-white">
+      <div className="flex">
 
-      {/* PRIMARY CONTACT DETAILS */}
+        {/* ------------------------------------- */}
+        {/* TICKET SIDE STRIP                     */}
+        {/* ------------------------------------- */}
 
-      <section className="space-y-4">
+        <div className="relative flex shrink-0 flex-col items-center justify-center border-r border-dashed border-[#DCCEEB] bg-[#F8F4FC] px-1">
 
-        <div className="border-b border-dashed border-[#EAE2F3] pb-2">
-          <h4 className="text-xs font-semibold text-[#40364D]">
-            Primary Contact Details
-          </h4>
+          {/* Ticket Cut-outs */}
+          <div className="absolute -left-[7px] top-[-7px] h-3.5 w-3.5 rounded-full border border-[#E5D9F0] bg-white" />
+          <div className="absolute -left-[7px] bottom-[-7px] h-3.5 w-3.5 rounded-full border border-[#E5D9F0] bg-white" />
 
-          <p className="mt-0.5 text-[10px] text-[#958AA1]">
-            Official and personal contact information.
-          </p>
+          <div className="flex flex-col items-center gap-3 py-4">
+            <div className="flex h-6 w-6 items-center justify-center rounded bg-[#6941A5] text-white">
+              <ContactRound size={14} />
+            </div>
+
+            <span className="rotate-180 text-xs font-bold text-[#6941A5] [writing-mode:vertical-rl]">
+              UTC PATHIK
+            </span>
+
+            <div className="h-6 border-l border-dashed border-[#C9B5DF]" />
+
+            <span className="rotate-180 text-xs font-medium tracking-wider text-[#958AA1] [writing-mode:vertical-rl]">
+              CONTACT
+            </span>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {/* ------------------------------------- */}
+        {/* MAIN TICKET                           */}
+        {/* ------------------------------------- */}
 
-          {/* OFFICIAL EMAIL */}
+        <div className="min-w-0 flex-1">
 
-          <FormField label="Official Email">
-            <div className="relative">
-              <input
-                type="email"
-                value={formData.officialEmail}
-                readOnly
-                placeholder="Will be generated after registration"
-                className={`${inputClass} cursor-not-allowed bg-[#F8F6FA] pr-28 text-[#958AA1]`}
-              />
+          {/* Header */}
+          <div className="flex items-center justify-between gap-3 border-b border-dashed border-[#E5D9F0] bg-[#FBF9FD] px-4 py-2.5">
+            <div className="min-w-0">
+              <h4 className="text-sm font-semibold text-[#40364D]">
+                Contact Information
+              </h4>
+              <p className="mt-0.5 text-xs text-[#958AA1]">
+                Personal, official and emergency contact details
+              </p>
+            </div>
 
-              <span className="absolute right-2 top-1/2 -translate-y-1/2 rounded bg-[#F1EBFA] px-2 py-1 text-[9px] font-semibold text-[#6941A5]">
-                System-generated
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F1EBFA] text-[#6941A5]">
+              <ContactRound size={16} />
+            </div>
+          </div>
+
+          {/* ------------------------------------- */}
+          {/* PRIMARY CONTACT DETAILS               */}
+          {/* ------------------------------------- */}
+
+          <div>
+            <div className="flex items-center gap-2 border-b border-dashed border-[#E5D9F0] bg-[#FCFAFE] px-4 py-2">
+              <Mail size={13} className="text-[#6941A5]" />
+
+              <h5 className="text-xs font-semibold text-[#40364D]">
+                Primary Contact Details
+              </h5>
+
+              <span className="ml-auto text-[10px] text-[#A397B0]">
+                Official & Personal
               </span>
             </div>
-          </FormField>
 
-          {/* PERSONAL EMAIL */}
+            <div className="grid grid-cols-1 gap-x-5 gap-y-3 px-4 py-3 sm:grid-cols-2">
 
-          <FormField
-            label="Personal Email"
-            error={showFieldError('personalEmail')}
-          >
-            <input
-              type="email"
-              value={formData.personalEmail}
-              onChange={(event) =>
-                handleChange('personalEmail', event.target.value)
-              }
-              onBlur={() => handleBlur('personalEmail')}
-              placeholder="Enter personal email"
-              autoComplete="email"
-              className={[
-                inputClass,
-                showFieldError('personalEmail')
-                  ? 'border-[#D45B72] focus:border-[#D45B72]'
-                  : '',
-              ].join(' ')}
-            />
-          </FormField>
+              {/* Official Email */}
+              <FormField label="Official Email">
+                <div className="relative">
+                  <input
+                    type="email"
+                    value={formData.officialEmail}
+                    readOnly
+                    placeholder="Will be generated after registration"
+                    className={`${inputClass} cursor-not-allowed bg-[#F8F6FA] pr-28 text-[#958AA1]`}
+                  />
 
-          {/* MOBILE NUMBER */}
+                  <span className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 rounded bg-[#F1EBFA] px-2 py-1 text-[9px] font-semibold text-[#6941A5]">
+                    <ShieldCheck size={11} />
+                    System
+                  </span>
+                </div>
+                <p className="mt-1 text-[10px] text-[#958AA1]">
+                  Automatically generated after staff registration.
+                </p>
+              </FormField>
 
-          <PhoneField
-            label="Mobile Number"
-            required
-            value={formData.mobileNumber}
-            onChange={(value) => handleChange('mobileNumber', value)}
-            onBlur={() => handleBlur('mobileNumber')}
-            placeholder="Enter mobile number"
-            helperText="10-digit Indian mobile number"
-            error={showFieldError('mobileNumber')}
-          />
+              {/* Personal Email */}
+              <FormField
+                label="Personal Email"
+                error={showFieldError('personalEmail')}
+              >
+                <input
+                  type="email"
+                  value={formData.personalEmail}
+                  onChange={(event) =>
+                    handleChange('personalEmail', event.target.value)
+                  }
+                  onBlur={() => handleBlur('personalEmail')}
+                  placeholder="Enter personal email"
+                  autoComplete="email"
+                  className={[
+                    inputClass,
+                    showFieldError('personalEmail')
+                      ? 'border-[#D45B72] focus:border-[#D45B72]'
+                      : '',
+                  ].join(' ')}
+                />
+              </FormField>
 
-          {/* ALTERNATE MOBILE */}
+              {/* Mobile Number */}
+              <PhoneField
+                label="Mobile Number"
+                required
+                value={formData.mobileNumber}
+                onChange={(value) =>
+                  handleChange('mobileNumber', value)
+                }
+                onBlur={() => handleBlur('mobileNumber')}
+                placeholder="Enter mobile number"
+                helperText="10-digit Indian mobile number"
+                error={showFieldError('mobileNumber')}
+              />
 
-          <PhoneField
-            label="Alternate Mobile Number"
-            value={formData.alternateMobileNumber}
-            onChange={(value) =>
-              handleChange('alternateMobileNumber', value)
-            }
-            onBlur={() => handleBlur('alternateMobileNumber')}
-            placeholder="Enter alternate mobile number"
-            error={showFieldError('alternateMobileNumber')}
-          />
+              {/* Alternate Mobile */}
+              <PhoneField
+                label="Alternate Mobile Number"
+                value={formData.alternateMobileNumber}
+                onChange={(value) =>
+                  handleChange('alternateMobileNumber', value)
+                }
+                onBlur={() => handleBlur('alternateMobileNumber')}
+                placeholder="Enter alternate mobile number"
+                error={showFieldError('alternateMobileNumber')}
+              />
+            </div>
+          </div>
+
+          {/* ------------------------------------- */}
+          {/* EMERGENCY CONTACT                     */}
+          {/* ------------------------------------- */}
+
+          <div className="border-t border-dashed border-[#E5D9F0]">
+            <div className="flex items-center gap-2 border-b border-dashed border-[#E5D9F0] bg-[#FCFAFE] px-4 py-2">
+              <HeartPulse size={13} className="text-[#6941A5]" />
+
+              <h5 className="text-xs font-semibold text-[#40364D]">
+                Emergency Contact
+              </h5>
+
+              <span className="ml-auto text-[10px] text-[#A397B0]">
+                Emergency Details
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-x-5 gap-y-3 px-4 py-3 sm:grid-cols-2">
+
+              {/* Contact Name */}
+              <FormField
+                label="Emergency Contact Name"
+                required
+                error={showFieldError('emergencyContactName')}
+              >
+                <input
+                  type="text"
+                  value={formData.emergencyContactName}
+                  onChange={(event) =>
+                    handleChange(
+                      'emergencyContactName',
+                      event.target.value,
+                    )
+                  }
+                  onBlur={() => handleBlur('emergencyContactName')}
+                  placeholder="Enter contact person's name"
+                  className={[
+                    inputClass,
+                    showFieldError('emergencyContactName')
+                      ? 'border-[#D45B72] focus:border-[#D45B72]'
+                      : '',
+                  ].join(' ')}
+                />
+              </FormField>
+
+              {/* Contact Number */}
+              <PhoneField
+                label="Emergency Contact Number"
+                required
+                value={formData.emergencyContactNumber}
+                onChange={(value) =>
+                  handleChange('emergencyContactNumber', value)
+                }
+                onBlur={() => handleBlur('emergencyContactNumber')}
+                placeholder="Enter mobile number"
+                error={showFieldError('emergencyContactNumber')}
+              />
+
+              {/* Relationship */}
+              <FormField
+                label="Relationship"
+                required
+                error={showFieldError('emergencyContactRelationship')}
+              >
+                <select
+                  value={formData.emergencyContactRelationship}
+                  onChange={(event) =>
+                    handleChange(
+                      'emergencyContactRelationship',
+                      event.target.value,
+                    )
+                  }
+                  onBlur={() =>
+                    handleBlur('emergencyContactRelationship')
+                  }
+                  className={[
+                    inputClass,
+                    !formData.emergencyContactRelationship
+                      ? 'text-[#B2A9BB]'
+                      : '',
+                    showFieldError('emergencyContactRelationship')
+                      ? 'border-[#D45B72] focus:border-[#D45B72]'
+                      : '',
+                  ].join(' ')}
+                >
+                  <option value="">Select relationship</option>
+
+                  {relationships.map((relationship) => (
+                    <option key={relationship} value={relationship}>
+                      {relationship}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+            </div>
+          </div>
+
+          {/* ------------------------------------- */}
+          {/* FOOTER                                */}
+          {/* ------------------------------------- */}
+
+          <div className="border-t border-dashed border-[#E5D9F0] bg-[#FBF9FD] px-4 py-2">
+            <p className="text-[10px] text-[#958AA1]">
+              <span className="font-semibold text-[#D45B72]">*</span>
+              {' '}Fields marked with an asterisk are required.
+            </p>
+          </div>
 
         </div>
-      </section>
-
-      {/* EMERGENCY CONTACT */}
-
-      <section className="space-y-4">
-
-        <div className="border-b border-dashed border-[#EAE2F3] pb-2">
-          <h4 className="text-xs font-semibold text-[#40364D]">
-            Emergency Contact
-          </h4>
-
-          <p className="mt-0.5 text-[10px] text-[#958AA1]">
-            Details of a person to contact in case of an emergency.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-
-          {/* CONTACT NAME */}
-
-          <FormField
-            label="Emergency Contact Name"
-            required
-            error={showFieldError('emergencyContactName')}
-          >
-            <input
-              type="text"
-              value={formData.emergencyContactName}
-              onChange={(event) =>
-                handleChange('emergencyContactName', event.target.value)
-              }
-              onBlur={() => handleBlur('emergencyContactName')}
-              placeholder="Enter contact person's name"
-              className={[
-                inputClass,
-                showFieldError('emergencyContactName')
-                  ? 'border-[#D45B72] focus:border-[#D45B72]'
-                  : '',
-              ].join(' ')}
-            />
-          </FormField>
-
-          {/* CONTACT NUMBER */}
-
-          <PhoneField
-            label="Emergency Contact Number"
-            required
-            value={formData.emergencyContactNumber}
-            onChange={(value) =>
-              handleChange('emergencyContactNumber', value)
-            }
-            onBlur={() => handleBlur('emergencyContactNumber')}
-            placeholder="Enter 10-digit mobile number"
-            error={showFieldError('emergencyContactNumber')}
-          />
-
-          {/* RELATIONSHIP */}
-
-          <FormField
-            label="Relationship"
-            required
-            error={showFieldError('emergencyContactRelationship')}
-          >
-            <select
-              value={formData.emergencyContactRelationship}
-              onChange={(event) =>
-                handleChange(
-                  'emergencyContactRelationship',
-                  event.target.value
-                )
-              }
-              onBlur={() => handleBlur('emergencyContactRelationship')}
-              className={[
-                inputClass,
-                !formData.emergencyContactRelationship
-                  ? 'text-[#B2A9BB]'
-                  : '',
-                showFieldError('emergencyContactRelationship')
-                  ? 'border-[#D45B72] focus:border-[#D45B72]'
-                  : '',
-              ].join(' ')}
-            >
-              <option value="">Select relationship</option>
-
-              {relationships.map((relationship) => (
-                <option key={relationship} value={relationship}>
-                  {relationship}
-                </option>
-              ))}
-            </select>
-          </FormField>
-
-        </div>
-      </section>
-
-      {/* REQUIRED FIELD NOTE */}
-
-      <p className="text-[10px] text-[#958AA1]">
-        <span className="font-semibold text-[#D45B72]">*</span>
-        {' '}Fields marked with an asterisk are required.
-      </p>
-
-    </div>
+      </div>
+    </section>
   );
 }

@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-
+import useAuthStore from '../../stores/authStore';
 import {
     Search,
     Bell,
@@ -14,7 +14,6 @@ import {
     CalendarDays,
     Ticket,
 } from 'lucide-react';
-
 interface DashboardHeaderProps {
     onLogout?: () => void;
 }
@@ -94,8 +93,10 @@ const notifications = [
 export default function DashboardHeader({
     onLogout,
 }: DashboardHeaderProps) {
-    const location = useLocation();
 
+    const user = useAuthStore((state) => state.user);
+    const logout = useAuthStore((state) => state.logout);
+    const location = useLocation();
     const [search, setSearch] = useState('');
     const [showNotifications, setShowNotifications] = useState(false);
     const [showProfile, setShowProfile] = useState(false);
@@ -111,12 +112,16 @@ export default function DashboardHeader({
     };
     const navigate = useNavigate();
 
-    const handleLogout = () => {
-      closeDropdowns();
-    
-      localStorage.removeItem('utc-pathik-auth');
-    
-      navigate('/login', { replace: true });
+    const handleLogout = async () => {
+        closeDropdowns();
+
+        try {
+            await logout();
+        } catch {
+            // Local authentication state is cleared by the store.
+        } finally {
+            navigate('/login', { replace: true });
+        }
     };
     const [hasUnread, setHasUnread] = useState(true);
     return (
@@ -248,98 +253,99 @@ export default function DashboardHeader({
                 <div className="h-8 border-l border-[#EEE7F4]" />
 
                 {/* USER PROFILE */}
-                <div className="relative">
-                    <button
-                        type="button"
-                        aria-expanded={showProfile}
-                        onClick={() => {
-                            setShowProfile(!showProfile);
-                            setShowNotifications(false);
-                        }}
-                        className="flex items-center gap-2.5 rounded-md px-2 py-1.5 transition-colors hover:bg-[#F8F4FC]"
-                    >
-                        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#F1EBFA] text-[#6941A5]">
-                            <UserRound size={17} />
-                        </div>
+          {/* USER PROFILE */}
+<div className="relative">
+    <button
+        type="button"
+        aria-expanded={showProfile}
+        onClick={() => {
+            setShowProfile(!showProfile);
+            setShowNotifications(false);
+        }}
+        className="flex items-center gap-2.5 rounded-md px-2 py-1.5 transition-colors hover:bg-[#F8F4FC]"
+    >
+        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#F1EBFA] text-[#6941A5]">
+            <UserRound size={17} />
+        </div>
 
-                        <div className="hidden text-left sm:block">
-                            <p className="text-sm font-semibold text-[#292333]">
-                                Admin User
-                            </p>
-                            <p className="text-xs text-[#958AA1]">
-                                Super Admin
-                            </p>
-                        </div>
+        <div className="hidden text-left sm:block">
+            <p className="text-sm font-semibold text-[#292333]">
+                {user?.officialEmail?.split('@')[0] ?? 'Admin User'}
+            </p>
+            <p className="text-xs text-[#958AA1]">
+                {user?.roles?.[0]?.name ?? 'Administrator'}
+            </p>
+        </div>
 
-                        <ChevronDown
-                            size={14}
-                            className={[
-                                'text-[#958AA1] transition-transform',
-                                showProfile ? 'rotate-180' : '',
-                            ].join(' ')}
-                        />
-                    </button>
+        <ChevronDown
+            size={14}
+            className={[
+                'text-[#958AA1] transition-transform',
+                showProfile ? 'rotate-180' : '',
+            ].join(' ')}
+        />
+    </button>
 
-                    {showProfile && (
-                        <div className="absolute right-0 top-12 w-[230px] overflow-hidden rounded-lg border border-[#E8E0EF] bg-white shadow-xl shadow-[#292333]/10">
+    {showProfile && (
+        <div className="absolute right-0 top-12 w-[230px] overflow-hidden rounded-lg border border-[#E8E0EF] bg-white shadow-xl shadow-[#292333]/10">
+            <div className="border-b border-dashed border-[#EAE2F3] p-3.5">
+                <div className="flex items-center gap-2.5">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#F1EBFA] text-[#6941A5]">
+                        <UserRound size={18} />
+                    </div>
 
-                            <div className="border-b border-dashed border-[#EAE2F3] p-3.5">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#F1EBFA] text-[#6941A5]">
-                                        <UserRound size={18} />
-                                    </div>
+                    <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-[#292333]">
+                            {user?.officialEmail?.split('@')[0] ?? 'Admin User'}
+                        </p>
 
-                                    <div className="min-w-0">
-                                        <p className="truncate text-sm font-bold text-[#292333]">
-                                            Admin User
-                                        </p>
-                                        <p className="truncate text-xs text-[#958AA1]">
-                                            admin@utcpathik.in
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="mt-3 flex items-center gap-1.5 rounded bg-[#F8F4FC] px-2 py-1.5">
-                                    <ShieldCheck size={13} className="text-[#6941A5]" />
-                                    <span className="text-xs font-semibold text-[#6941A5]">
-                                        Super Administrator
-                                    </span>
-                                </div>
-                            </div>
-
-                            <div className="p-1.5">
-                                <Link
-                                    to="/settings"
-                                    onClick={closeDropdowns}
-                                    className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-[#40364D] transition-colors hover:bg-[#F8F4FC] hover:text-[#6941A5]"
-                                >
-                                    <UserRound size={15} />
-                                    My Profile
-                                </Link>
-
-                                <Link
-                                    to="/settings"
-                                    onClick={closeDropdowns}
-                                    className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-[#40364D] transition-colors hover:bg-[#F8F4FC] hover:text-[#6941A5]"
-                                >
-                                    <Settings size={15} />
-                                    Account Settings
-                                </Link>
-                            </div>
-
-                            <div className="border-t border-[#EEE7F4] p-1.5">
-                                <button
-                                    type="button"
-                                    onClick={handleLogout}
-                                    className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-semibold text-[#D94C58] transition-colors hover:bg-[#FFF5F5]"
-                                >
-                                    <LogOut size={15} />
-                                    Logout
-                                </button>
-                            </div>
-                        </div>
-                    )}
+                        <p className="truncate text-xs text-[#958AA1]">
+                            {user?.officialEmail ?? ''}
+                        </p>
+                    </div>
                 </div>
+
+                <div className="mt-3 flex items-center gap-1.5 rounded bg-[#F8F4FC] px-2 py-1.5">
+                    <ShieldCheck size={13} className="text-[#6941A5]" />
+                    <span className="text-xs font-semibold text-[#6941A5]">
+                        {user?.roles?.[0]?.name ?? 'Administrator'}
+                    </span>
+                </div>
+            </div>
+
+            <div className="p-1.5">
+            <Link
+    to={`/staff/${user!.staffId}`}
+    onClick={closeDropdowns}
+    className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-[#40364D] transition-colors hover:bg-[#F8F4FC] hover:text-[#6941A5]"
+>
+    <UserRound size={15} />
+    My Profile
+</Link>
+
+                <Link
+                    to="/settings"
+                    onClick={closeDropdowns}
+                    className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-[#40364D] transition-colors hover:bg-[#F8F4FC] hover:text-[#6941A5]"
+                >
+                    <Settings size={15} />
+                    Account Settings
+                </Link>
+            </div>
+
+            <div className="border-t border-[#EEE7F4] p-1.5">
+                <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-semibold text-[#D94C58] transition-colors hover:bg-[#FFF5F5]"
+                >
+                    <LogOut size={15} />
+                    Logout
+                </button>
+            </div>
+        </div>
+    )}
+</div>
             </div>
         </header>
     );

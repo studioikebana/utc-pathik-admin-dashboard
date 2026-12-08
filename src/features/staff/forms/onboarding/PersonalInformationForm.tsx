@@ -1,5 +1,12 @@
 
 import type { ReactNode } from 'react';
+import {
+  UserRound,
+  UsersRound,
+  Fingerprint,
+} from 'lucide-react';
+import TicketContainer from '../../../components/TicketContainer';
+
 
 // --------------------------------------------------
 // TYPES
@@ -16,13 +23,14 @@ export interface PersonalInformationData {
   bloodGroup: string;
   maritalStatus: string;
   nationality: string;
+  staffRole: string;
 }
 
 type Props = {
   formData: PersonalInformationData;
   updateForm: (
     field: keyof PersonalInformationData,
-    value: string
+    value: string,
   ) => void;
 };
 
@@ -31,10 +39,14 @@ type Props = {
 // --------------------------------------------------
 
 const inputClass =
-  'h-10 w-full rounded-md border border-[#EAE2F3] bg-white px-3 text-xs font-medium text-[#292333] outline-none transition placeholder:font-normal placeholder:text-[#A69AAF] focus:border-[#BDA6D8] focus:ring-2 focus:ring-[#F1EBFA]';
+  'h-9 w-full rounded border border-[#E5D9F0] bg-white px-3 text-xs font-medium text-[#40364D] outline-none transition placeholder:font-normal placeholder:text-[#B2A9BB] hover:border-[#CDBBE0] focus:border-[#9B7BC2] focus:ring-2 focus:ring-[#6941A5]/10';
 
 const labelClass =
-  'mb-1.5 block text-xs font-semibold text-[#746A80]';
+  'mb-1.5 block text-xs font-semibold text-[#5B5068]';
+
+// --------------------------------------------------
+// FIELD COMPONENT
+// --------------------------------------------------
 
 function FormField({
   label,
@@ -46,13 +58,14 @@ function FormField({
   children: ReactNode;
 }) {
   return (
-    <div className="w-full">
+    <div className="min-w-0">
       <label className={labelClass}>
         {label}
         {required && (
-          <span className="ml-1 text-[#D14343]">*</span>
+          <span className="ml-1 text-[#D45B72]">*</span>
         )}
       </label>
+
       {children}
     </div>
   );
@@ -80,167 +93,198 @@ export default function PersonalInformationForm({
   updateForm,
 }: Props) {
   return (
-    <div className="space-y-5">
+    <TicketContainer
+      title="Personal Information"
+      subtitle="Basic identity and personal details of the staff member"
+      sideLabel="PERSONAL"
+      icon={UserRound}
+    >
+      {/* NAME DETAILS */}
+      <section>
+        <div className="flex items-center gap-2 border-b border-dashed border-[#E5D9F0] bg-[#FCFAFE] px-4 py-2">
+          <UsersRound size={13} className="text-[#6941A5]" />
+
+          <h5 className="text-xs font-semibold text-[#40364D]">
+            Name Details
+          </h5>
+
+          <span className="ml-auto text-[10px] text-[#A397B0]">
+            Identity Information
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-x-5 gap-y-3 px-4 py-3 sm:grid-cols-2">
+          <FormField label="First Name" required>
+            <input
+              type="text"
+              value={formData.firstName}
+              onChange={(e) => updateForm('firstName', e.target.value)}
+              placeholder="Enter first name"
+              autoComplete="given-name"
+              required
+              className={inputClass}
+            />
+          </FormField>
+
+          <FormField label="Middle Name">
+            <input
+              type="text"
+              value={formData.middleName}
+              onChange={(e) => updateForm('middleName', e.target.value)}
+              placeholder="Enter middle name"
+              autoComplete="additional-name"
+              className={inputClass}
+            />
+          </FormField>
+
+          <FormField label="Last Name / Surname">
+            <input
+              type="text"
+              value={formData.lastName}
+              onChange={(e) => updateForm('lastName', e.target.value)}
+              placeholder="Enter last name / surname"
+              autoComplete="family-name"
+              className={inputClass}
+            />
+          </FormField>
+
+          <FormField label="Father's Name" required>
+            <input
+              type="text"
+              value={formData.fatherName}
+              onChange={(e) => updateForm('fatherName', e.target.value)}
+              placeholder="Enter father's name"
+              required
+              className={inputClass}
+            />
+          </FormField>
+
+          <FormField label="Mother's Name">
+            <input
+              type="text"
+              value={formData.motherName}
+              onChange={(e) => updateForm('motherName', e.target.value)}
+              placeholder="Enter mother's name"
+              className={inputClass}
+            />
+          </FormField>
+        </div>
+      </section>
 
       {/* PERSONAL DETAILS */}
+      <section className="border-t border-dashed border-[#E5D9F0]">
+        <div className="flex items-center gap-2 border-b border-dashed border-[#E5D9F0] bg-[#FCFAFE] px-4 py-2">
+          <Fingerprint size={13} className="text-[#6941A5]" />
 
-      <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
+          <h5 className="text-xs font-semibold text-[#40364D]">
+            Personal Details
+          </h5>
 
-        {/* FIRST NAME */}
+          <span className="ml-auto text-[10px] text-[#A397B0]">
+            Demographic Information
+          </span>
+        </div>
 
-        <FormField label="First Name" required>
-          <input
-            type="text"
-            value={formData.firstName}
-            onChange={(e) => updateForm('firstName', e.target.value)}
-            placeholder="Enter first name"
-            autoComplete="given-name"
-            required
-            className={inputClass}
-          />
-        </FormField>
+        <div className="grid grid-cols-1 gap-x-5 gap-y-3 px-4 py-3 sm:grid-cols-2">
+          <FormField label="Gender" required>
+            <select
+              value={formData.gender}
+              onChange={(e) => updateForm('gender', e.target.value)}
+              required
+              className={`${inputClass} ${
+                !formData.gender ? 'text-[#B2A9BB]' : ''
+              }`}
+            >
+              <option value="">Select gender</option>
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+              <option value="OTHER">Other</option>
+              <option value="PREFER_NOT_TO_SAY">
+                Prefer not to say
+              </option>
+            </select>
+          </FormField>
 
-        {/* MIDDLE NAME */}
+          <FormField label="Date of Birth" required>
+            <input
+              type="date"
+              value={formData.dateOfBirth}
+              max={getLocalDate()}
+              onChange={(e) =>
+                updateForm('dateOfBirth', e.target.value)
+              }
+              required
+              className={inputClass}
+            />
+          </FormField>
 
-        <FormField label="Middle Name">
-          <input
-            type="text"
-            value={formData.middleName}
-            onChange={(e) => updateForm('middleName', e.target.value)}
-            placeholder="Enter middle name"
-            autoComplete="additional-name"
-            className={inputClass}
-          />
-        </FormField>
+          <FormField label="Blood Group">
+            <select
+              value={formData.bloodGroup}
+              onChange={(e) => updateForm('bloodGroup', e.target.value)}
+              className={`${inputClass} ${
+                !formData.bloodGroup ? 'text-[#B2A9BB]' : ''
+              }`}
+            >
+              <option value="">Select blood group</option>
 
-        {/* LAST NAME */}
+              {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(
+                (group) => (
+                  <option key={group} value={group}>
+                    {group}
+                  </option>
+                ),
+              )}
+            </select>
+          </FormField>
 
-        <FormField label="Last Name / Surname">
-          <input
-            type="text"
-            value={formData.lastName}
-            onChange={(e) => updateForm('lastName', e.target.value)}
-            placeholder="Enter last name / surname"
-            autoComplete="family-name"
-            className={inputClass}
-          />
-        </FormField>
+          <FormField label="Marital Status">
+            <select
+              value={formData.maritalStatus}
+              onChange={(e) =>
+                updateForm('maritalStatus', e.target.value)
+              }
+              className={`${inputClass} ${
+                !formData.maritalStatus ? 'text-[#B2A9BB]' : ''
+              }`}
+            >
+              <option value="">Select marital status</option>
+              <option value="Single">Single</option>
+              <option value="Married">Married</option>
+              <option value="Divorced">Divorced</option>
+              <option value="Widowed">Widowed</option>
+              <option value="Prefer not to say">
+                Prefer not to say
+              </option>
+            </select>
+          </FormField>
 
-        {/* FATHER NAME */}
+          <FormField label="Nationality" required>
+            <select
+              value={formData.nationality}
+              onChange={(e) =>
+                updateForm('nationality', e.target.value)
+              }
+              required
+              className={`${inputClass} ${
+                !formData.nationality ? 'text-[#B2A9BB]' : ''
+              }`}
+            >
+              <option value="">Select nationality</option>
+              <option value="Indian">Indian</option>
+              <option value="Other">Other</option>
+            </select>
+          </FormField>
+        </div>
+      </section>
 
-        <FormField label="Father's Name" required>
-          <input
-            type="text"
-            value={formData.fatherName}
-            onChange={(e) => updateForm('fatherName', e.target.value)}
-            placeholder="Enter father's name"
-            required
-            className={inputClass}
-          />
-        </FormField>
-
-        {/* MOTHER NAME */}
-
-        <FormField label="Mother's Name">
-          <input
-            type="text"
-            value={formData.motherName}
-            onChange={(e) => updateForm('motherName', e.target.value)}
-            placeholder="Enter mother's name"
-            className={inputClass}
-          />
-        </FormField>
-
-        {/* GENDER */}
-
-        <FormField label="Gender" required>
-          <select
-            value={formData.gender}
-            onChange={(e) => updateForm('gender', e.target.value)}
-            required
-            className={inputClass}
-          >
-            <option value="">Select gender</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            <option value="Other">Other</option>
-            <option value="Prefer not to say">Prefer not to say</option>
-          </select>
-        </FormField>
-
-        {/* DATE OF BIRTH */}
-
-        <FormField label="Date of Birth" required>
-          <input
-            type="date"
-            value={formData.dateOfBirth}
-            max={getLocalDate()}
-            onChange={(e) => updateForm('dateOfBirth', e.target.value)}
-            required
-            className={inputClass}
-          />
-        </FormField>
-
-        {/* BLOOD GROUP */}
-
-        <FormField label="Blood Group">
-          <select
-            value={formData.bloodGroup}
-            onChange={(e) => updateForm('bloodGroup', e.target.value)}
-            className={inputClass}
-          >
-            <option value="">Select blood group</option>
-            {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(
-              (group) => (
-                <option key={group} value={group}>
-                  {group}
-                </option>
-              )
-            )}
-          </select>
-        </FormField>
-
-        {/* MARITAL STATUS */}
-
-        <FormField label="Marital Status">
-          <select
-            value={formData.maritalStatus}
-            onChange={(e) => updateForm('maritalStatus', e.target.value)}
-            className={inputClass}
-          >
-            <option value="">Select marital status</option>
-            <option value="Single">Single</option>
-            <option value="Married">Married</option>
-            <option value="Divorced">Divorced</option>
-            <option value="Widowed">Widowed</option>
-            <option value="Prefer not to say">Prefer not to say</option>
-          </select>
-        </FormField>
-
-        {/* NATIONALITY */}
-
-        <FormField label="Nationality" required>
-          <select
-            value={formData.nationality}
-            onChange={(e) => updateForm('nationality', e.target.value)}
-            required
-            className={inputClass}
-          >
-            <option value="">Select nationality</option>
-            <option value="Indian">Indian</option>
-            <option value="Other">Other</option>
-          </select>
-        </FormField>
-
+      {/* FOOTER */}
+      <div className="border-t border-dashed border-[#E5D9F0] bg-[#FBF9FD] px-4 py-2">
+        <p className="text-[10px] text-[#958AA1]">
+          <span className="font-semibold text-[#D45B72]">*</span>
+          {' '}Fields marked with an asterisk are required.
+        </p>
       </div>
-
-      {/* REQUIRED FIELD NOTE */}
-
-      <p className="text-[10px] text-[#958AA1]">
-        <span className="font-semibold text-[#D14343]">*</span>
-        {' '}Fields marked with an asterisk are required.
-      </p>
-
-    </div>
+    </TicketContainer>
   );
 }

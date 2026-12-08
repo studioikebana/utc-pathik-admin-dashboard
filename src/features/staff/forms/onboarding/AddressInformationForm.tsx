@@ -1,4 +1,15 @@
+
 import { useState, type ReactNode } from 'react';
+import {
+  MapPin,
+  House,
+  MapPinned,
+  CopyCheck,
+  Map,
+  ContactRound,
+  Mail,
+} from 'lucide-react';
+import TicketContainer from '../../../components/TicketContainer';
 
 export interface AddressInformationData {
   currentHouseFlat: string;
@@ -9,9 +20,7 @@ export interface AddressInformationData {
   currentState: string;
   currentPincode: string;
   currentCountry: string;
-
   sameAsCurrentAddress: boolean;
-
   permanentHouseFlat: string;
   permanentStreet: string;
   permanentLandmark: string;
@@ -32,10 +41,10 @@ type Props = {
 };
 
 const inputClass =
-  'h-10 w-full rounded border border-[#EAE2F3] bg-white px-3 text-[12px] font-medium text-[#292333] outline-none transition-all placeholder:font-normal placeholder:text-[#B2A9BB] focus:border-[#9B7BC2] focus:ring-2 focus:ring-[#6941A5]/10';
+  'h-9 w-full rounded border border-[#E5D9F0] bg-white px-3 text-xs font-medium text-[#292333] outline-none transition placeholder:font-normal placeholder:text-[#B2A9BB] focus:border-[#9B7BC2] focus:ring-2 focus:ring-[#6941A5]/10';
 
 const labelClass =
-  'mb-1.5 block text-[12px] font-semibold text-[#40364D]';
+  'mb-1 block text-xs font-semibold text-[#40364D]';
 
 function FormField({
   label,
@@ -49,7 +58,7 @@ function FormField({
   children: ReactNode;
 }) {
   return (
-    <div className="w-full">
+    <div className="min-w-0">
       <label className={labelClass}>
         {label}
         {required && <span className="ml-1 text-[#D45B72]">*</span>}
@@ -125,52 +134,64 @@ function SearchableDropdown({
 
   return (
     <div className="relative">
-      <div
+      <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`${inputClass} flex cursor-pointer items-center justify-between ${error ? 'border-[#D45B72] focus:border-[#D45B72] focus:ring-[#D45B72]/10' : ''
+        className={`${inputClass} flex items-center justify-between text-left ${error ? 'border-[#D45B72]' : ''
           } ${!value ? 'text-[#B2A9BB]' : ''}`}
       >
         <span className="truncate">{value || placeholder}</span>
         <svg
-          className={`h-4 w-4 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`h-4 w-4 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''
+            }`}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
         >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M19 9l-7 7-7-7"
+          />
         </svg>
-      </div>
+      </button>
 
       {isOpen && (
-        <div className="absolute z-10 mt-1 w-full rounded-lg border border-[#EAE2F3] bg-white shadow-lg">
+        <div className="absolute z-20 mt-1 w-full rounded-lg border border-[#E5D9F0] bg-white shadow-lg">
           <div className="border-b border-[#EAE2F3] p-2">
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search..."
-              className="h-8 w-full rounded border border-[#EAE2F3] px-2 text-[11px] outline-none focus:border-[#9B7BC2]"
-              onClick={(e) => e.stopPropagation()}
+              className="h-8 w-full rounded border border-[#EAE2F3] px-2 text-xs outline-none focus:border-[#9B7BC2]"
             />
           </div>
+
           <div className="max-h-48 overflow-y-auto">
             {filteredOptions.length > 0 ? (
               filteredOptions.map((option) => (
-                <div
+                <button
+                  type="button"
                   key={option}
                   onClick={() => {
                     onChange(option);
                     setIsOpen(false);
                     setSearchTerm('');
                   }}
-                  className={`cursor-pointer px-3 py-2 text-[12px] transition-colors hover:bg-[#F1EBFA] ${value === option ? 'bg-[#F1EBFA] font-semibold text-[#6941A5]' : 'text-[#292333]'
+                  className={`block w-full px-3 py-2 text-left text-xs transition-colors hover:bg-[#F1EBFA] ${value === option
+                      ? 'bg-[#F1EBFA] font-semibold text-[#6941A5]'
+                      : 'text-[#292333]'
                     }`}
                 >
                   {option}
-                </div>
+                </button>
               ))
             ) : (
-              <div className="px-3 py-2 text-[12px] text-[#958AA1]">No results found</div>
+              <div className="px-3 py-2 text-xs text-[#958AA1]">
+                No results found
+              </div>
             )}
           </div>
         </div>
@@ -178,6 +199,7 @@ function SearchableDropdown({
     </div>
   );
 }
+
 export function validateAddressInformation(
   data: AddressInformationData
 ): Record<string, string> {
@@ -194,14 +216,16 @@ export function validateAddressInformation(
     ];
 
     fields.forEach(({ key, label }) => {
-      const value = data[`${prefix}${key}` as keyof AddressInformationData];
+      const value =
+        data[`${prefix}${key}` as keyof AddressInformationData];
 
       if (typeof value !== 'string' || !value.trim()) {
         errors[`${prefix}${key}`] = `${label} is required`;
       }
     });
 
-    const pincode = data[`${prefix}Pincode` as keyof AddressInformationData];
+    const pincode =
+      data[`${prefix}Pincode` as keyof AddressInformationData];
 
     if (!pincode) {
       errors[`${prefix}Pincode`] = 'PIN code is required';
@@ -227,13 +251,22 @@ export default function AddressInformationForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
-  const validate = (field: string, value: string, currentFormData: AddressInformationData) => {
+  const validate = (field: string, value: string) => {
     let error = '';
 
     if (field.includes('Pincode')) {
       if (!value) error = 'PIN code is required';
-      else if (value.length !== 6) error = 'PIN code must be exactly 6 digits';
-    } else if (field.includes('HouseFlat') || field.includes('Street') || field.includes('City') || field.includes('District') || field.includes('State') || field.includes('Country')) {
+      else if (!/^[1-9]\d{5}$/.test(value)) {
+        error = 'Enter a valid 6-digit PIN code';
+      }
+    } else if (
+      field.includes('HouseFlat') ||
+      field.includes('Street') ||
+      field.includes('City') ||
+      field.includes('District') ||
+      field.includes('State') ||
+      field.includes('Country')
+    ) {
       if (!value.trim()) error = 'This field is required';
     }
 
@@ -241,9 +274,14 @@ export default function AddressInformationForm({
   };
 
   const handleBlur = (field: string) => {
-    setTouched(prev => ({ ...prev, [field]: true }));
-    const error = validate(field, (formData as any)[field], formData);
-    setErrors(prev => ({ ...prev, [field]: error }));
+    setTouched((prev) => ({ ...prev, [field]: true }));
+
+    const value = String(
+      formData[field as keyof AddressInformationData] ?? ''
+    );
+
+    const error = validate(field, value);
+    setErrors((prev) => ({ ...prev, [field]: error }));
   };
 
   const handleChange = (
@@ -262,12 +300,7 @@ export default function AddressInformationForm({
     }
 
     if (touched[field] || showErrors) {
-      const error = validate(
-        String(field),
-        value,
-        { ...formData, [field]: value }
-      );
-
+      const error = validate(String(field), value);
       setErrors((prev) => ({ ...prev, [field]: error }));
     }
   };
@@ -287,9 +320,7 @@ export default function AddressInformationForm({
     }
   };
 
-  const renderAddressFields = (
-    prefix: 'current' | 'permanent'
-  ) => {
+  const renderAddressFields = (prefix: 'current' | 'permanent') => {
     const isCurrent = prefix === 'current';
 
     const fields = isCurrent
@@ -332,39 +363,35 @@ export default function AddressInformationForm({
 
     const getError = (field: string) => {
       const key = `${prefix}${field}`;
-      return touched[key] ? errors[key] : '';
+      return (touched[key] || showErrors) ? errors[key] : '';
     };
 
     return (
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">
         <FormField label="House / Flat Number" required error={getError('HouseFlat')}>
           <input
-            type="text"
             value={fields.house}
             onChange={(e) => update('HouseFlat', e.target.value)}
             onBlur={() => handleBlur(`${prefix}HouseFlat`)}
             placeholder="Enter house or flat number"
-            className={`${inputClass} ${getError('HouseFlat') ? 'border-[#D45B72] focus:border-[#D45B72] focus:ring-[#D45B72]/10' : ''}`}
+            className={`${inputClass} ${getError('HouseFlat') ? 'border-[#D45B72]' : ''}`}
           />
         </FormField>
 
         <FormField label="Street / Locality / Area" required error={getError('Street')}>
           <input
-            type="text"
             value={fields.street}
             onChange={(e) => update('Street', e.target.value)}
             onBlur={() => handleBlur(`${prefix}Street`)}
             placeholder="Enter street, locality or area"
-            className={`${inputClass} ${getError('Street') ? 'border-[#D45B72] focus:border-[#D45B72] focus:ring-[#D45B72]/10' : ''}`}
+            className={`${inputClass} ${getError('Street') ? 'border-[#D45B72]' : ''}`}
           />
         </FormField>
 
-        <FormField label="Landmark" error={getError('Landmark')}>
+        <FormField label="Landmark">
           <input
-            type="text"
             value={fields.landmark}
             onChange={(e) => update('Landmark', e.target.value)}
-            onBlur={() => handleBlur(`${prefix}Landmark`)}
             placeholder="Enter nearby landmark (optional)"
             className={inputClass}
           />
@@ -372,54 +399,38 @@ export default function AddressInformationForm({
 
         <FormField label="Village / Town / City" required error={getError('City')}>
           <input
-            type="text"
             value={fields.city}
             onChange={(e) => update('City', e.target.value)}
             onBlur={() => handleBlur(`${prefix}City`)}
             placeholder="Enter village, town or city"
-            className={`${inputClass} ${getError('City') ? 'border-[#D45B72] focus:border-[#D45B72] focus:ring-[#D45B72]/10' : ''}`}
+            className={`${inputClass} ${getError('City') ? 'border-[#D45B72]' : ''}`}
+          />
+        </FormField>
+
+        <FormField label="District" required error={getError('District')}>
+          <input
+            value={fields.district}
+            onChange={(e) => update('District', e.target.value)}
+            onBlur={() => handleBlur(`${prefix}District`)}
+            placeholder="Enter district"
+            className={`${inputClass} ${getError('District') ? 'border-[#D45B72]' : ''}`}
           />
         </FormField>
 
         <FormField label="State" required error={getError('State')}>
           <select
             value={fields.state}
-            onChange={(e) => {
-              update('State', e.target.value);
-              setTouched(prev => ({ ...prev, [`${prefix}State`]: true }));
-            }}
+            onChange={(e) => update('State', e.target.value)}
             onBlur={() => handleBlur(`${prefix}State`)}
-            className={`${inputClass} ${!fields.state ? 'text-[#B2A9BB]' : ''
-              } ${getError('State') ? 'border-[#D45B72] focus:border-[#D45B72] focus:ring-[#D45B72]/10' : ''}`}
+            className={`${inputClass} ${!fields.state ? 'text-[#B2A9BB]' : ''} ${getError('State') ? 'border-[#D45B72]' : ''
+              }`}
           >
             <option value="">Select state</option>
             {indianStates.map((state) => (
-              <option key={state} value={state}>
-                {state}
-              </option>
+              <option key={state} value={state}>{state}</option>
             ))}
           </select>
         </FormField>
-
-        <FormField
-          label="District"
-          required
-          error={getError('District')}
-        >
-          <input
-            type="text"
-            value={fields.district}
-            onChange={(e) => update('District', e.target.value)}
-            onBlur={() => handleBlur(`${prefix}District`)}
-            placeholder="Enter district"
-            className={`${inputClass} ${getError('District')
-                ? 'border-[#D45B72] focus:border-[#D45B72] focus:ring-[#D45B72]/10'
-                : ''
-              }`}
-          />
-        </FormField>
-
-
 
         <FormField label="PIN Code" required error={getError('Pincode')}>
           <input
@@ -428,33 +439,25 @@ export default function AddressInformationForm({
             maxLength={6}
             value={fields.pincode}
             onChange={(e) =>
-              update(
-                'Pincode',
-                e.target.value.replace(/\D/g, '').slice(0, 6)
-              )
+              update('Pincode', e.target.value.replace(/\D/g, '').slice(0, 6))
             }
             onBlur={() => handleBlur(`${prefix}Pincode`)}
             placeholder="Enter 6-digit PIN code"
-            className={`${inputClass} ${getError('Pincode') ? 'border-[#D45B72] focus:border-[#D45B72] focus:ring-[#D45B72]/10' : ''}`}
+            className={`${inputClass} ${getError('Pincode') ? 'border-[#D45B72]' : ''}`}
           />
         </FormField>
 
         <FormField label="Country" required error={getError('Country')}>
           <select
             value={fields.country}
-            onChange={(e) => {
-              update('Country', e.target.value);
-              setTouched(prev => ({ ...prev, [`${prefix}Country`]: true }));
-            }}
+            onChange={(e) => update('Country', e.target.value)}
             onBlur={() => handleBlur(`${prefix}Country`)}
-            className={`${inputClass} ${!fields.country ? 'text-[#B2A9BB]' : ''
-              } ${getError('Country') ? 'border-[#D45B72] focus:border-[#D45B72] focus:ring-[#D45B72]/10' : ''}`}
+            className={`${inputClass} ${!fields.country ? 'text-[#B2A9BB]' : ''} ${getError('Country') ? 'border-[#D45B72]' : ''
+              }`}
           >
             <option value="">Select country</option>
             {countries.map((country) => (
-              <option key={country} value={country}>
-                {country}
-              </option>
+              <option key={country} value={country}>{country}</option>
             ))}
           </select>
         </FormField>
@@ -463,60 +466,83 @@ export default function AddressInformationForm({
   };
 
   return (
-    <div className="space-y-6">
+   
 
-    
+<TicketContainer
+  title="Address Information"
+  subtitle="Residential and permanent address details"
+  sideLabel="ADDRESS"
+  icon={MapPin}
+>
+  {/* CURRENT ADDRESS */}
+  <section >
+    <div className="flex items-center gap-2 border-b border-dashed border-[#E5D9F0] bg-[#FCFAFE] px-4 py-2">
+      <House size={13} className="shrink-0 text-[#6941A5]" />
 
-      {/* CURRENT ADDRESS */}
-      <section className="space-y-4">
-        <div className="border-b border-dashed border-[#EAE2F3] pb-2">
-          <h4 className="text-[12px] font-semibold text-[#40364D]">
-            Current Address
-          </h4>
-          <p className="mt-0.5 text-[10px] text-[#958AA1]">
-            Your present residential address.
-          </p>
-        </div>
+      <h5 className="text-xs font-semibold text-[#40364D]">
+        Current Address
+      </h5>
 
-        {renderAddressFields('current')}
-      </section>
+      <span className="ml-auto text-right text-[10px] text-[#A397B0]">
+        Your present residential address
+      </span>
+    </div>
 
-      {/* SAME ADDRESS CHECKBOX */}
-      <div className="rounded-xl border border-[#EAE2F3] bg-[#FBF9FD] px-4 py-3">
-        <label className="flex cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            checked={formData.sameAsCurrentAddress}
-            onChange={(e) => handleSameAsCurrentChange(e.target.checked)}
-            className="mt-0.5 h-4 w-4 cursor-pointer accent-[#6941A5]"
-          />
+<div className="px-5 pt-5">
+{renderAddressFields('current')}
+</div>
+  </section>
 
-          <span>
-            <span className="block text-[12px] font-semibold text-[#40364D]">
-              Permanent address is same as current address
-            </span>
-            <span className="mt-0.5 block text-[10px] text-[#958AA1]">
-              Select this if both addresses are identical.
-            </span>
-          </span>
-        </label>
+  {/* SAME ADDRESS OPTION */}
+  <label className="mx-5 flex cursor-pointer items-start gap-3 border-y border-dashed border-[#E5D9F0] bg-[#FBF9FD] px-3 py-3">
+    <input
+      type="checkbox"
+      checked={formData.sameAsCurrentAddress}
+      onChange={(e) => handleSameAsCurrentChange(e.target.checked)}
+      className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#6941A5]"
+    />
+
+    <span className="min-w-0">
+      <span className="flex items-center gap-2 text-xs font-semibold text-[#40364D]">
+        <CopyCheck size={14} className="shrink-0 text-[#6941A5]" />
+        Permanent address is same as current address
+      </span>
+
+      <span className="mt-1 block text-[10px] text-[#958AA1]">
+        Select this if both addresses are identical. Current address
+        details will be copied automatically.
+      </span>
+    </span>
+  </label>
+
+  {/* PERMANENT ADDRESS */}
+  {!formData.sameAsCurrentAddress && (
+    <section >
+      <div className="flex items-center gap-2 border-b border-dashed border-[#E5D9F0] bg-[#FCFAFE] px-4 py-2">
+        <Map size={13} className="shrink-0 text-[#6941A5]" />
+
+        <h5 className="text-xs font-semibold text-[#40364D]">
+          Permanent Address
+        </h5>
+
+        <span className="ml-auto text-right text-[10px] text-[#A397B0]">
+          Your permanent residential address
+        </span>
       </div>
 
-      {/* PERMANENT ADDRESS */}
-      {!formData.sameAsCurrentAddress && (
-        <section className="space-y-4">
-          <div className="border-b border-dashed border-[#EAE2F3] pb-2">
-            <h4 className="text-[12px] font-semibold text-[#40364D]">
-              Permanent Address
-            </h4>
-            <p className="mt-0.5 text-[10px] text-[#958AA1]">
-              Enter your permanent residential address.
-            </p>
-          </div>
+<div className="px-5 pt-5">  {renderAddressFields('permanent')}</div>
+    
+    </section>
+  )}
 
-          {renderAddressFields('permanent')}
-        </section>
-      )}
-    </div>
+  {/* REQUIRED FIELDS NOTE */}
+  <div className="mx-5 border-t border-dashed border-[#E5D9F0] py-3">
+    <p className="text-[10px] text-[#958AA1]">
+      <span className="text-[#D45B72]">*</span> Required fields
+    </p>
+  </div>
+</TicketContainer>
+
+
   );
 }

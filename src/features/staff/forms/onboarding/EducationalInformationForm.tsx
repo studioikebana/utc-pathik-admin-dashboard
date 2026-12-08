@@ -1,6 +1,7 @@
 
 import { useState, type ReactNode } from 'react';
-import { Plus, Trash2, GraduationCap, ChevronDown } from 'lucide-react';
+import { Plus, Trash2, GraduationCap, ChevronDown, CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import TicketContainer from '../../../components/TicketContainer';
 
 // --------------------------------------------------
 // TYPES
@@ -347,6 +348,7 @@ function FormField({
   );
 }
 
+
 function EducationSectionCard({
   title,
   description,
@@ -363,19 +365,14 @@ function EducationSectionCard({
   children: ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-lg border border-[#EAE2F3] bg-white">
-      <div className="flex items-center justify-between gap-3 border-b border-dashed border-[#EAE2F3] bg-[#FBF9FD] px-4 py-3">
-        <div className="min-w-0">
-          <h4 className="text-xs font-semibold text-[#40364D]">
-            {title}
-          </h4>
-          <p className="mt-0.5 text-xs text-[#958AA1]">
-            {description}
-          </p>
-        </div>
-
-        {onToggle && (
-          <label className="flex shrink-0 cursor-pointer items-center gap-2">
+    <TicketContainer
+      title={title}
+      subtitle={description}
+      sideLabel="EDUCATION"
+      icon={GraduationCap}
+      headerRight={
+        onToggle ? (
+          <label className="flex cursor-pointer items-center gap-2">
             <input
               type="checkbox"
               checked={Boolean(enabled)}
@@ -386,19 +383,18 @@ function EducationSectionCard({
               {enabled ? 'Added' : 'Add'}
             </span>
           </label>
-        )}
-
-        {!onToggle && optional && (
-          <span className="shrink-0 rounded bg-[#F1EBFA] px-2 py-1 text-xs font-semibold text-[#6941A5]">
+        ) : optional ? (
+          <span className="rounded bg-[#F1EBFA] px-2 py-1 text-[10px] font-semibold text-[#6941A5]">
             Optional
           </span>
-        )}
-      </div>
-
+        ) : null
+      }
+    >
       {children}
-    </section>
+    </TicketContainer>
   );
 }
+
 
 function EducationFields({
   children,
@@ -509,24 +505,114 @@ export default function EducationalInformationForm({
     field: string;
     value: string;
     onChange: (value: string) => void;
-  }) => (
-    <FormField
-      label="Passing Year"
-      required
-      error={getError(field)}
-    >
-      <input
-        type="number"
-        min="1950"
-        max={currentYear}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onBlur={() => handleBlur(field)}
-        placeholder={`e.g. ${currentYear - 3}`}
-        className={getInputClass(field)}
-      />
-    </FormField>
-  );
+  }) => {
+    const [isOpen, setIsOpen] = useState(false);
+  
+    const currentYear = new Date().getFullYear();
+    const selectedYear = Number(value) || currentYear;
+  
+    const [startYear, setStartYear] = useState(
+      Math.floor(selectedYear / 12) * 12,
+    );
+  
+    const years = Array.from(
+      { length: 12 },
+      (_, index) => startYear + index,
+    );
+  
+    return (
+      <FormField
+        label="Passing Year"
+        required
+        error={getError(field)}
+      >
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              if (!isOpen) {
+                setStartYear(
+                  Math.floor(selectedYear / 12) * 12,
+                );
+              }
+              setIsOpen((previous) => !previous);
+            }}
+            className={`${getInputClass(field)} flex items-center justify-between text-left`}
+          >
+            <span className={value ? 'text-[#292333]' : 'text-gray-400'}>
+              {value || 'Select passing year'}
+            </span>
+  
+            <CalendarDays
+              size={18}
+              className="shrink-0 text-[#6941A5]"
+            />
+          </button>
+  
+          {isOpen && (
+            <div
+              className="absolute bottom-full left-0 z-[9999] mb-2 w-[250px] rounded-md border border-[#E8DDF5] bg-[#FBF9FD] p-3 shadow-[0_8px_24px_rgba(69,42,105,0.12)]"
+              onMouseDown={(e) => e.preventDefault()}
+            >
+              {/* Header */}
+              <div className="mb-3 flex items-center justify-between border-b border-[#EDE5F5] ">
+                <button
+                  type="button"
+                  onClick={() => setStartYear((prev) => prev - 12)}
+                  className="flex h-7 w-7 items-center justify-center rounded text-[#6941A5] transition-colors hover:bg-[#F1EBFA]"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+  
+                <span className="text-xs font-semibold tracking-wide text-[#292333]">
+                  {years[0]} – {years[11]}
+                </span>
+  
+                <button
+                  type="button"
+                  disabled={startYear + 12 > currentYear}
+                  onClick={() => setStartYear((prev) => prev + 12)}
+                  className="flex h-7 w-7 items-center justify-center rounded text-[#6941A5] transition-colors hover:bg-[#F1EBFA] disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+  
+              {/* Year Grid */}
+              <div className="grid grid-cols-4 gap-1.5">
+                {years.map((year) => {
+                  const isSelected = Number(value) === year;
+                  const isFuture = year > currentYear;
+  
+                  return (
+                    <button
+                      key={year}
+                      type="button"
+                      disabled={isFuture}
+                      onClick={() => {
+                        onChange(String(year));
+                        setIsOpen(false);
+                        handleBlur(field);
+                      }}
+                      className={`flex h-5 cursor-pointer items-center justify-center rounded text-xs font-medium transition-all
+                        ${
+                          isSelected
+                            ? 'bg-[#6941A5] text-white shadow-sm'
+                            : 'text-[#51445F] hover:bg-[#F1EBFA] hover:text-[#6941A5]'
+                        }
+                        disabled:cursor-not-allowed disabled:opacity-30`}
+                    >
+                      {year}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </FormField>
+    );
+  };
 
   return (
     <div className="space-y-4">
@@ -826,117 +912,122 @@ export default function EducationalInformationForm({
       </EducationSectionCard>
 
       {/* OTHER QUALIFICATIONS */}
-      <section className="overflow-hidden rounded-lg border border-[#EAE2F3] bg-white">
-        <div className="flex items-center justify-between gap-3 border-b border-dashed border-[#EAE2F3] bg-[#FBF9FD] px-4 py-3">
-          <div>
-            <h4 className="text-xs font-semibold text-[#40364D]">
-              Other Qualifications & Certifications
-            </h4>
-            <p className="mt-0.5 text-xs text-[#958AA1]">
-              Add other courses, certificates or professional qualifications.
-            </p>
-          </div>
+    
+<TicketContainer
+  title="Other Qualifications & Certifications"
+  subtitle="Add other courses, certificates or professional qualifications"
+  sideLabel="CERTIFICATIONS"
+  icon={GraduationCap}
+  headerRight={
+    <button
+      type="button"
+      onClick={addOtherQualification}
+      className="flex items-center gap-1.5 rounded-md bg-[#6941A5] px-3 py-1.5 text-[10px] font-semibold text-white transition hover:bg-[#523080]"
+    >
+      <Plus size={12} />
+      Add
+    </button>
+  }
+>
+  <div className="space-y-3">
+    {other.length === 0 ? (
+      <p className="rounded-md border border-dashed border-[#EAE2F3] bg-[#FBF9FD] px-4 py-5 text-center text-xs text-[#958AA1]">
+        No additional qualifications added.
+      </p>
+    ) : (
+      other.map((item, index) => {
+        const prefix = `otherQualifications.${item.id}`;
 
-          <button
-            type="button"
-            onClick={addOtherQualification}
-            className="flex shrink-0 items-center gap-1 rounded-md bg-[#F1EBFA] px-3 py-2 text-xs font-semibold text-[#6941A5] hover:bg-[#E8DCF7]"
+        return (
+          <div
+            key={item.id}
+            className="rounded-md border border-[#EAE2F3] bg-[#FBF9FD] p-3"
           >
-            <Plus size={13} />
-            Add
-          </button>
-        </div>
+            <div className="mb-3 flex items-center justify-between border-b border-dashed border-[#E5D9F0] pb-2">
+              <span className="text-xs font-semibold text-[#6941A5]">
+                Qualification {index + 1}
+              </span>
 
-        <div className="space-y-3 p-4">
-          {other.length === 0 ? (
-            <p className="rounded-md border border-dashed border-[#EAE2F3] bg-[#FBF9FD] px-4 py-5 text-center text-xs text-[#958AA1]">
-              No additional qualifications added.
-            </p>
-          ) : (
-            other.map((item, index) => {
-              const prefix = `otherQualifications.${item.id}`;
+              <button
+                type="button"
+                onClick={() => removeOtherQualification(item.id)}
+                className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-semibold text-[#D45B72] transition hover:bg-[#FDF2F4]"
+              >
+                <Trash2 size={12} />
+                Remove
+              </button>
+            </div>
 
-              return (
-                <div
-                  key={item.id}
-                  className="rounded-md border border-[#EAE2F3] bg-[#FBF9FD] p-3"
-                >
-                  <div className="mb-3 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#6941A5]">
-                      Qualification {index + 1}
-                    </span>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <FormField
+                label="Qualification / Certification Name"
+                required
+                error={getError(`${prefix}.qualificationName`)}
+              >
+                <input
+                  value={item.qualificationName}
+                  onChange={(e) =>
+                    updateOtherQualification(item.id, 'qualificationName', e.target.value)
+                  }
+                  onBlur={() => handleBlur(`${prefix}.qualificationName`)}
+                  placeholder="Enter qualification"
+                  className={getInputClass(`${prefix}.qualificationName`)}
+                />
+              </FormField>
 
-                    <button
-                      type="button"
-                      onClick={() => removeOtherQualification(item.id)}
-                      className="flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold text-[#D45B72] hover:bg-[#FDF2F4]"
-                    >
-                      <Trash2 size={12} />
-                      Remove
-                    </button>
-                  </div>
+              <FormField
+                label="Issuing Organization"
+                required
+                error={getError(`${prefix}.issuingOrganization`)}
+              >
+                <input
+                  value={item.issuingOrganization}
+                  onChange={(e) =>
+                    updateOtherQualification(item.id, 'issuingOrganization', e.target.value)
+                  }
+                  onBlur={() => handleBlur(`${prefix}.issuingOrganization`)}
+                  placeholder="Enter organization"
+                  className={getInputClass(`${prefix}.issuingOrganization`)}
+                />
+              </FormField>
 
-                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <FormField
-                      label="Qualification / Certification Name"
-                      required
-                      error={getError(`${prefix}.qualificationName`)}
-                    >
-                      <input
-                        value={item.qualificationName}
-                        onChange={(e) => updateOtherQualification(item.id, 'qualificationName', e.target.value)}
-                        onBlur={() => handleBlur(`${prefix}.qualificationName`)}
-                        placeholder="Enter qualification"
-                        className={getInputClass(`${prefix}.qualificationName`)}
-                      />
-                    </FormField>
+              <FormField label="Specialization">
+                <input
+                  value={item.specialization}
+                  onChange={(e) =>
+                    updateOtherQualification(item.id, 'specialization', e.target.value)
+                  }
+                  placeholder="Optional"
+                  className={inputClass}
+                />
+              </FormField>
 
-                    <FormField
-                      label="Issuing Organization"
-                      required
-                      error={getError(`${prefix}.issuingOrganization`)}
-                    >
-                      <input
-                        value={item.issuingOrganization}
-                        onChange={(e) => updateOtherQualification(item.id, 'issuingOrganization', e.target.value)}
-                        onBlur={() => handleBlur(`${prefix}.issuingOrganization`)}
-                        placeholder="Enter organization"
-                        className={getInputClass(`${prefix}.issuingOrganization`)}
-                      />
-                    </FormField>
+              <FormField
+                label="Completion Year"
+                required
+                error={getError(`${prefix}.passingYear`)}
+              >
+                <input
+                  type="number"
+                  min="1950"
+                  max={currentYear}
+                  value={item.passingYear}
+                  onChange={(e) =>
+                    updateOtherQualification(item.id, 'passingYear', e.target.value)
+                  }
+                  onBlur={() => handleBlur(`${prefix}.passingYear`)}
+                  placeholder={`e.g. ${currentYear - 1}`}
+                  className={getInputClass(`${prefix}.passingYear`)}
+                />
+              </FormField>
+            </div>
+          </div>
+        );
+      })
+    )}
+  </div>
+</TicketContainer>
 
-                    <FormField label="Specialization">
-                      <input
-                        value={item.specialization}
-                        onChange={(e) => updateOtherQualification(item.id, 'specialization', e.target.value)}
-                        placeholder="Optional"
-                        className={inputClass}
-                      />
-                    </FormField>
-
-                    <FormField
-                      label="Completion Year"
-                      required
-                      error={getError(`${prefix}.passingYear`)}
-                    >
-                      <input
-                        type="number"
-                        min="1950"
-                        max={currentYear}
-                        value={item.passingYear}
-                        onChange={(e) => updateOtherQualification(item.id, 'passingYear', e.target.value)}
-                        onBlur={() => handleBlur(`${prefix}.passingYear`)}
-                        placeholder={`e.g. ${currentYear - 1}`}
-                        className={getInputClass(`${prefix}.passingYear`)}
-                      />
-                    </FormField>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </section>
     </div>
   );
 }

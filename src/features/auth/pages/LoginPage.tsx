@@ -1,5 +1,5 @@
 
-import { useState, } from 'react';
+import { useState, type FormEvent } from 'react';
 import {
   ArrowRight,
   Bus,
@@ -9,7 +9,10 @@ import {
   Mail,
   ShieldCheck,
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { isAxiosError } from 'axios';
+import useAuthStore from '../../../stores/authStore';
+
 type LoginCredentials = {
   email: string;
   password: string;
@@ -20,45 +23,43 @@ interface LoginPageProps {
   onLogin?: (credentials: LoginCredentials) => void | Promise<void>;
 }
 
-export default function LoginPage({ onLogin }: LoginPageProps) {
+export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
+  const navigate = useNavigate();
 
+  const login = useAuthStore((state) => state.login);
+  const loading = useAuthStore((state) => state.isLoading);
 
-const navigate = useNavigate();
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-  event.preventDefault();
+    if (loading) return;
 
-  if (loading) return;
+    setError('');
 
-  try {
-    setLoading(true);
-
-    if (import.meta.env.DEV) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
-      localStorage.setItem('utc-pathik-auth', 'true');
+    try {
+      await login({
+        identifier: email.trim(),
+        password,
+      });
 
       navigate('/dashboard', { replace: true });
-      return;
+    } catch (error: unknown) {
+      if (isAxiosError(error)) {
+        setError(
+          error.response?.data?.message ||
+          'Unable to sign in. Please check your credentials.',
+        );
+      } else {
+        setError('Something went wrong. Please try again.');
+      }
     }
-
-    if (onLogin) {
-      await onLogin({
-        email: email.trim(),
-        password,
-        rememberMe,
-      });
-    }
-  } finally {
-    setLoading(false);
-  }
-};
+  };
   return (
     <div className="flex min-h-screen items-center justify-center overflow-y-auto  px-4 py-8 font-['Inter'] sm:px-6">
 
@@ -156,7 +157,7 @@ const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
                 htmlFor="email"
                 className="mb-2 block text-xs font-semibold text-[#40364D]"
               >
-                Email address
+                Employee ID / Email address
               </label>
 
               <div className="flex h-11 items-center gap-3 rounded-lg border border-[#EAE2F3] bg-[#FDFCFE] px-3.5 transition-all focus-within:border-[#A78BCA] focus-within:ring-2 focus-within:ring-[#6941A5]/10">
@@ -164,9 +165,9 @@ const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 
                 <input
                   id="email"
-                  type="email"
+                  type="text"
                   autoComplete="username"
-                  placeholder="Enter your email address"
+                  placeholder="Enter employee ID or official email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   required
@@ -185,15 +186,12 @@ const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
                   Password
                 </label>
 
-                <button
-                  type="button"
-                  className="text-xs font-medium text-[#6941A5] transition-colors hover:text-[#503080]"
-                  onClick={() => {
-                    // TODO: Implement password reset flow.
-                  }}
-                >
-                  Forgot password?
-                </button>
+                <Link
+  to="/forgot-password"
+  className="text-xs font-medium text-[#6941A5] transition-colors hover:text-[#503080]"
+>
+  Forgot password?
+</Link>
               </div>
 
               <div className="flex h-11 items-center gap-3 rounded-lg border border-[#EAE2F3] bg-[#FDFCFE] px-3.5 transition-all focus-within:border-[#A78BCA] focus-within:ring-2 focus-within:ring-[#6941A5]/10">
@@ -238,6 +236,15 @@ const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
                 Remember me
               </span>
             </label>
+
+            {error && (
+              <div
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-medium text-red-600"
+              >
+                {error}
+              </div>
+            )}
 
             {/* LOGIN BUTTON */}
             <button

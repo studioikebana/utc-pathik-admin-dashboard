@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ChevronDown, Info, Search, Check } from 'lucide-react';
-
+import { ChevronDown, Info, Search, Check, BriefcaseBusiness, MapPin } from 'lucide-react';
+import { getDepots, type DepotOption } from '../../services/staff.service';
+import TicketContainer from '../../../components/TicketContainer';
+import { getStaffRole, type StaffRole } from '../../data/staff-roles.data';
 // --------------------------------------------------
 // TYPES
 // --------------------------------------------------
@@ -96,26 +98,7 @@ const workLocationTypes = [
   { value: 'OTHER', label: 'Other' },
 ];
 
-const registeredDepots = [
-  'Dehradun Depot',
-  'Dehradun Hill Depot',
-  'Dehradun Rural Depot',
-  'Roorkee Depot',
-  'Haridwar Depot',
-  'Rishikesh Depot',
-  'Kotdwar Depot',
-  'Almora Depot',
-  'Ranikhet Depot',
-  'Bhowali Depot',
-  'Kathgodam Depot',
-  'Haldwani Depot',
-  'Rudrapur Depot',
-  'Kashipur Depot',
-  'Ramnagar Depot',
-  'Tanakpur Depot',
-  'Lohaghat Depot',
-  'Pithoragarh Depot',
-];
+
 
 // --------------------------------------------------
 // STYLES
@@ -282,7 +265,7 @@ function SearchableDropdown({
 }: {
   value: string;
   onChange: (value: string) => void;
-  options: string[];
+  options: { id: string; name: string }[];
   placeholder: string;
   error?: string;
 }) {
@@ -290,8 +273,10 @@ function SearchableDropdown({
   const [search, setSearch] = useState('');
   const hasError = Boolean(error);
 
+  const selectedOption = options.find((option) => option.id === value);
+
   const filteredOptions = options.filter((option) =>
-    option.toLowerCase().includes(search.trim().toLowerCase())
+    option.name.toLowerCase().includes(search.trim().toLowerCase())
   );
 
   return (
@@ -299,20 +284,19 @@ function SearchableDropdown({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`h-10 w-full rounded border bg-white px-3 text-xs font-medium text-[#292333] outline-none transition-all focus:ring-2 flex items-center justify-between text-left ${
-          hasError
+        className={`h-10 w-full rounded border bg-white px-3 text-xs font-medium text-[#292333] outline-none transition-all focus:ring-2 flex items-center justify-between text-left ${hasError
             ? 'border-[#D45B72] focus:border-[#D45B72] focus:ring-[#D45B72]/10'
             : 'border-[#EAE2F3] focus:border-[#9B7BC2] focus:ring-[#6941A5]/10'
-        }`}
+          }`}
       >
-        <span className={value ? 'truncate' : 'truncate text-[#B2A9BB]'}>
-          {value || placeholder}
+        <span className={selectedOption ? 'truncate' : 'truncate text-[#B2A9BB]'}>
+          {selectedOption?.name || placeholder}
         </span>
+
         <ChevronDown
           size={15}
-          className={`shrink-0 text-[#958AA1] transition-transform ${
-            isOpen ? 'rotate-180' : ''
-          }`}
+          className={`shrink-0 text-[#958AA1] transition-transform ${isOpen ? 'rotate-180' : ''
+            }`}
         />
       </button>
 
@@ -339,20 +323,20 @@ function SearchableDropdown({
               filteredOptions.map((option) => (
                 <button
                   type="button"
-                  key={option}
+                  key={option.id}
                   onClick={() => {
-                    onChange(option);
+                    onChange(option.id);
                     setIsOpen(false);
                     setSearch('');
                   }}
-                  className={`flex w-full items-center justify-between rounded px-3 py-2 text-left text-[11px] transition-colors hover:bg-[#F1EBFA] ${
-                    value === option
+                  className={`flex w-full items-center justify-between rounded px-3 py-2 text-left text-[11px] transition-colors hover:bg-[#F1EBFA] ${value === option.id
                       ? 'bg-[#F1EBFA] font-semibold text-[#6941A5]'
                       : 'text-[#40364D]'
-                  }`}
+                    }`}
                 >
-                  {option}
-                  {value === option && (
+                  {option.name}
+
+                  {value === option.id && (
                     <Check size={13} className="text-[#6941A5]" />
                   )}
                 </button>
@@ -369,6 +353,7 @@ function SearchableDropdown({
   );
 }
 
+
 // --------------------------------------------------
 // MAIN FORM
 // --------------------------------------------------
@@ -379,33 +364,78 @@ export default function EmploymentInformationForm({
   showErrors = false,
 }: Props) {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [depots, setDepots] = useState<DepotOption[]>([]);
+  const [isLoadingDepots, setIsLoadingDepots] = useState(false);
+  const [depotLoadError, setDepotLoadError] = useState('');
   const today = getLocalDate();
 
-  // Apply role defaults when the selected role changes.
+
   useEffect(() => {
-    const config = roleConfig[formData.staffRole];
+    let isMounted = true;
 
-    if (!config) return;
+    const loadDepots = async () => {
+      try {
+        setIsLoadingDepots(true);
+        setDepotLoadError('');
 
-    if (!formData.designation) {
-      updateForm('designation', config.designation);
+        const data = await getDepots();
+
+        if (isMounted) {
+          setDepots(data);
+        }
+      } catch (error) {
+        console.error('Failed to load depots:', error);
+
+        if (isMounted) {
+          setDepotLoadError('Unable to load depots. Please try again.');
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingDepots(false);
+        }
+      }
+    };
+
+    void loadDepots();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+  // Apply role defaults when the selected role changes.
+  console.log('Employment form role:', formData.staffRole);
+  useEffect(() => {
+    const selectedRole = getStaffRole(
+      formData.staffRole as StaffRole,
+    );
+  
+    if (!selectedRole) {
+      console.warn(
+        'No employment configuration found for role:',
+        formData.staffRole,
+      );
+      return;
     }
-
-    if (!formData.department) {
-      updateForm('department', config.department);
+  
+    if (!formData.designation.trim()) {
+      updateForm('designation', selectedRole.designation);
     }
-
+  
+    if (!formData.department.trim()) {
+      updateForm('department', selectedRole.department);
+    }
+  
     if (!formData.workLocationType) {
-      updateForm('workLocationType', config.workLocationType);
+      updateForm('workLocationType', selectedRole.workLocation);
     }
-
+  
     if (
-      config.workLocationType === 'HEADQUARTERS' &&
+      selectedRole.workLocation === 'HEADQUARTERS' &&
       !formData.assignedLocation
     ) {
       updateForm('assignedLocation', 'Company Headquarters');
     }
-  }, [formData.staffRole, formData.designation, formData.department, formData.workLocationType, formData.assignedLocation, updateForm]);
+  }, [formData.staffRole, updateForm]);
 
   const errors = validateEmploymentInformation(formData);
 
@@ -431,193 +461,223 @@ export default function EmploymentInformationForm({
   const isHeadquarters = formData.workLocationType === 'HEADQUARTERS';
 
   return (
-    <div className="space-y-4">
-      {/* Employment Details */}
-      <SectionCard
-        title="Employment Information"
-        description="Configure the employee's official role, employment terms and assigned work location."
+  
+<div className="space-y-4">
+  {/* EMPLOYMENT INFORMATION */}
+  <TicketContainer
+    title="Employment Information"
+    subtitle="Configure the employee's official role, employment terms and assigned work location"
+    sideLabel="EMPLOYMENT"
+    icon={BriefcaseBusiness}
+  >
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 p-5">
+      <FormField
+        label="Employee ID"
+        infoText="Generated by the system after successful registration."
       >
-        <FormField label="Employee ID" infoText="Generated by the system after successful registration.">
-          <div className="relative">
-            <input
-              value={formData.employeeId || 'Generated after registration'}
-              readOnly
-              className={`${inputClass} cursor-not-allowed bg-[#F8F9FA] pr-28 text-[#958AA1]`}
-            />
-            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded bg-[#F1EBFA] px-2 py-1 text-[9px] font-semibold text-[#6941A5]">
-              AUTO GENERATED
-            </span>
-          </div>
-        </FormField>
-
-        <FormField label="Staff Role" required>
-          <div className="flex h-10 items-center justify-between rounded border border-[#D9CBE8] bg-[#F1EBFA] px-3">
-            <span className="text-xs font-semibold text-[#6941A5]">
-              {formData.staffRole || 'Not selected'}
-            </span>
-            <span className="text-[9px] font-semibold tracking-wide text-[#6941A5]">
-              PRESELECTED
-            </span>
-          </div>
-        </FormField>
-
-        <FormField
-          label="Designation"
-          required
-          infoText="Suggested according to the selected role. An authorized administrator can edit it."
-          error={getError('designation')}
-        >
+        <div className="relative">
           <input
-            value={formData.designation}
-            onChange={(e) => handleChange('designation', e.target.value)}
-            onBlur={() => handleBlur('designation')}
-            placeholder="Enter designation"
-            className={getInputClass('designation')}
+            value={formData.employeeId || 'Generated after registration'}
+            readOnly
+            className={`${inputClass} cursor-not-allowed bg-[#F8F9FA] pr-28 text-[#958AA1]`}
           />
-        </FormField>
+          <span className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded bg-[#F1EBFA] px-2 py-1 text-[9px] font-semibold text-[#6941A5]">
+            AUTO GENERATED
+          </span>
+        </div>
+      </FormField>
 
-        <FormField
-          label="Department"
-          required
-          infoText="Automatically assigned according to the selected role."
-          error={getError('department')}
+      <FormField label="Staff Role" required>
+        <div className="flex h-10 items-center justify-between rounded border border-[#D9CBE8] bg-[#F1EBFA] px-3">
+          <span className="text-xs font-semibold text-[#6941A5]">
+            {formData.staffRole || 'Not selected'}
+          </span>
+          <span className="text-[9px] font-semibold tracking-wide text-[#6941A5]">
+            PRESELECTED
+          </span>
+        </div>
+      </FormField>
+
+      <FormField
+        label="Designation"
+        required
+        infoText="Suggested according to the selected role. An authorized administrator can edit it."
+        error={getError('designation')}
+      >
+        <input
+          value={formData.designation}
+          onChange={(e) => handleChange('designation', e.target.value)}
+          onBlur={() => handleBlur('designation')}
+          placeholder="Enter designation"
+          className={getInputClass('designation')}
+        />
+      </FormField>
+
+      <FormField
+        label="Department"
+        required
+        infoText="Automatically assigned according to the selected role."
+      >
+        <input
+          value={formData.department}
+          readOnly
+          className={`${inputClass} cursor-not-allowed bg-[#F8F9FA]`}
+        />
+      </FormField>
+
+      <FormField
+        label="Employment Type"
+        required
+        error={getError('employmentType')}
+      >
+        <select
+          value={formData.employmentType}
+          onChange={(e) => handleChange('employmentType', e.target.value)}
+          onBlur={() => handleBlur('employmentType')}
+          className={`${getInputClass('employmentType')} ${!formData.employmentType ? 'text-[#B2A9BB]' : ''}`}
         >
+          <option value="">Select employment type</option>
+          {employmentTypes.map((item) => (
+            <option key={item.value} value={item.value}>
+              {item.label}
+            </option>
+          ))}
+        </select>
+      </FormField>
+
+      <FormField
+        label="Employment Status"
+        required
+        error={getError('employmentStatus')}
+      >
+        <select
+          value={formData.employmentStatus}
+          onChange={(e) => handleChange('employmentStatus', e.target.value)}
+          onBlur={() => handleBlur('employmentStatus')}
+          className={`${getInputClass('employmentStatus')} ${!formData.employmentStatus ? 'text-[#B2A9BB]' : ''}`}
+        >
+          <option value="">Select employment status</option>
+          {employmentStatuses.map((item) => (
+            <option key={item.value} value={item.value}>
+              {item.label}
+            </option>
+          ))}
+        </select>
+      </FormField>
+
+      <FormField
+        label="Joining Date"
+        required
+        error={getError('joiningDate')}
+      >
+        <input
+          type="date"
+          value={formData.joiningDate}
+          max={today}
+          onChange={(e) => handleChange('joiningDate', e.target.value)}
+          onBlur={() => handleBlur('joiningDate')}
+          className={getInputClass('joiningDate')}
+        />
+      </FormField>
+    </div>
+  </TicketContainer>
+
+  {/* WORK LOCATION */}
+  <TicketContainer
+    title="Work Location"
+    subtitle="Assign the employee to their primary work location"
+    sideLabel="LOCATION"
+    icon={MapPin}
+  >
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 p-5">
+      <FormField
+        label="Work Location Type"
+        required
+        error={getError('workLocationType')}
+        infoText="Suggested according to the selected role. You can change it if required."
+      >
+        <select
+          value={formData.workLocationType}
+          onChange={(e) => {
+            handleChange('workLocationType', e.target.value);
+            handleChange('assignedLocation', '');
+            handleChange('otherLocationName', '');
+          }}
+          onBlur={() => handleBlur('workLocationType')}
+          className={`${getInputClass('workLocationType')} ${!formData.workLocationType ? 'text-[#B2A9BB]' : ''}`}
+        >
+          <option value="">Select work location type</option>
+          {workLocationTypes.map((item) => (
+            <option key={item.value} value={item.value}>
+              {item.label}
+            </option>
+          ))}
+        </select>
+      </FormField>
+
+      {isHeadquarters && (
+        <FormField label="Assigned Location">
           <input
-            value={formData.department}
+            value="Company Headquarters"
             readOnly
             className={`${inputClass} cursor-not-allowed bg-[#F8F9FA]`}
           />
         </FormField>
+      )}
 
+      {isDepot && (
         <FormField
-          label="Employment Type"
+          label="Assigned Depot"
           required
-          error={getError('employmentType')}
+          error={getError('assignedLocation')}
+          infoText="Select the depot where the employee will be primarily assigned."
         >
-          <select
-            value={formData.employmentType}
-            onChange={(e) => handleChange('employmentType', e.target.value)}
-            onBlur={() => handleBlur('employmentType')}
-            className={`${getInputClass('employmentType')} ${!formData.employmentType ? 'text-[#B2A9BB]' : ''}`}
-          >
-            <option value="">Select employment type</option>
-            {employmentTypes.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </FormField>
+          <SearchableDropdown
+            value={formData.assignedLocation}
+            onChange={(value) => handleChange('assignedLocation', value)}
+            options={depots}
+            placeholder="Search and select depot"
+            error={getError('assignedLocation')}
+          />
 
-        <FormField
-          label="Employment Status"
-          required
-          error={getError('employmentStatus')}
-        >
-          <select
-            value={formData.employmentStatus}
-            onChange={(e) => handleChange('employmentStatus', e.target.value)}
-            onBlur={() => handleBlur('employmentStatus')}
-            className={`${getInputClass('employmentStatus')} ${!formData.employmentStatus ? 'text-[#B2A9BB]' : ''}`}
-          >
-            <option value="">Select employment status</option>
-            {employmentStatuses.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </FormField>
+          {isLoadingDepots && (
+            <p className="mt-1 text-[11px] text-[#958AA1]">
+              Loading available depots...
+            </p>
+          )}
 
+          {!isLoadingDepots && !depotLoadError && depots.length === 0 && (
+            <p className="mt-1 text-[11px] text-[#958AA1]">
+              No active depots available.
+            </p>
+          )}
+
+          {depotLoadError && (
+            <p className="mt-1 text-[11px] text-[#D45B72]">
+              {depotLoadError}
+            </p>
+          )}
+        </FormField>
+      )}
+
+      {isOther && (
         <FormField
-          label="Joining Date"
+          label="Location Name / Address"
           required
-          error={getError('joiningDate')}
+          error={getError('otherLocationName')}
         >
           <input
-            type="date"
-            value={formData.joiningDate}
-            max={today}
-            onChange={(e) => handleChange('joiningDate', e.target.value)}
-            onBlur={() => handleBlur('joiningDate')}
-            className={getInputClass('joiningDate')}
+            value={formData.otherLocationName}
+            onChange={(e) => handleChange('otherLocationName', e.target.value)}
+            onBlur={() => handleBlur('otherLocationName')}
+            placeholder="Enter location name or address"
+            className={getInputClass('otherLocationName')}
           />
         </FormField>
-      </SectionCard>
-
-      {/* Work Location */}
-      <SectionCard
-        title="Work Location"
-        description="Assign the employee to their primary work location."
-      >
-        <FormField
-          label="Work Location Type"
-          required
-          error={getError('workLocationType')}
-          infoText="Suggested according to the selected role. You can change it if required."
-        >
-          <select
-            value={formData.workLocationType}
-            onChange={(e) => {
-              handleChange('workLocationType', e.target.value);
-              handleChange('assignedLocation', '');
-              handleChange('otherLocationName', '');
-            }}
-            onBlur={() => handleBlur('workLocationType')}
-            className={`${getInputClass('workLocationType')} ${!formData.workLocationType ? 'text-[#B2A9BB]' : ''}`}
-          >
-            <option value="">Select work location type</option>
-            {workLocationTypes.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </FormField>
-
-        {isHeadquarters && (
-          <FormField label="Assigned Location">
-            <input
-              value="Company Headquarters"
-              readOnly
-              className={`${inputClass} cursor-not-allowed bg-[#F8F9FA]`}
-            />
-          </FormField>
-        )}
-
-        {isDepot && (
-          <FormField
-            label="Assigned Depot"
-            required
-            error={getError('assignedLocation')}
-            infoText="Select the depot where the employee will be primarily assigned."
-          >
-            <SearchableDropdown
-              value={formData.assignedLocation}
-              onChange={(value) => handleChange('assignedLocation', value)}
-              options={registeredDepots}
-              placeholder="Search and select depot"
-              error={getError('assignedLocation')}
-            />
-          </FormField>
-        )}
-
-        {isOther && (
-          <FormField
-            label="Location Name / Address"
-            required
-            error={getError('otherLocationName')}
-          >
-            <input
-              value={formData.otherLocationName}
-              onChange={(e) => handleChange('otherLocationName', e.target.value)}
-              onBlur={() => handleBlur('otherLocationName')}
-              placeholder="Enter location name or address"
-              className={getInputClass('otherLocationName')}
-            />
-          </FormField>
-        )}
-      </SectionCard>
+      )}
     </div>
+  </TicketContainer>
+</div>
+
   );
 }
